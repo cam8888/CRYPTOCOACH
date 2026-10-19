@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { FoxAvatar } from '@/components/fox';
 import { MarketOverview } from '@/components/market-overview';
 import { ClosedWallet } from '@/components/wallet';
 import { Brand, Radius, Space, Font } from '@/constants/brand';
@@ -15,7 +16,7 @@ import { useProgress } from '@/lib/progress';
 export default function HomeScreen() {
   const { markets, loading, error, updatedAt, refresh } = useMarkets();
   const portfolio = usePortfolio();
-  const { replayOnboarding, replayFirstLaunch, firstName, session, signOut } = useAppState();
+  const { firstName } = useAppState();
   const { nextLessonId } = useProgress();
   const nextLesson = ALL_LESSONS.find((l) => l.id === nextLessonId);
 
@@ -23,21 +24,22 @@ export default function HomeScreen() {
   const summary = summarize(portfolio, priceOf);
   const pricesReady = markets.length > 0;
 
-  function confirmReset() {
-    Alert.alert('Tout recommencer ?', 'Tu repars avec 10 000 $ et zéro crypto. Ton historique sera effacé.', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Recommencer', style: 'destructive', onPress: () => { portfolio.reset().catch((e) => Alert.alert('Oups', e.message)); } },
-    ]);
-  }
-
   return (
     <ScrollView
       style={styles.screen}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
-      <Text style={styles.hello}>Coucou{firstName ? ` ${firstName}` : ''},</Text>
-      <Text style={styles.helloSub}>comment ça va aujourd'hui ?</Text>
+      <View style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.hello}>Coucou{firstName ? ` ${firstName}` : ''},</Text>
+          <Text style={styles.helloSub}>comment ça va aujourd'hui ?</Text>
+        </View>
+        {/* Account, customer service and legal info */}
+        <Pressable onPress={() => router.push('/account')} hitSlop={10} accessibilityLabel="Mon compte">
+          <FoxAvatar size={44} />
+        </Pressable>
+      </View>
 
       <ClosedWallet
         total={pricesReady ? summary.total : null}
@@ -59,18 +61,9 @@ export default function HomeScreen() {
       <MarketOverview markets={markets} updatedAt={updatedAt} />
       {error && <Text style={styles.error}>{error}</Text>}
 
-      <Pressable onPress={confirmReset} style={styles.reset}>
-        <Text style={styles.resetText}>Recommencer à zéro</Text>
-      </Pressable>
-      <Pressable onPress={replayOnboarding} style={styles.replay}>
-        <Text style={styles.resetText}>Revoir l'introduction</Text>
-      </Pressable>
-      <Pressable onPress={replayFirstLaunch} style={styles.replay}>
-        <Text style={styles.resetText}>Revivre le premier lancement</Text>
-      </Pressable>
-      {session && <Text style={styles.account}>Connecté·e avec {session.user.email}</Text>}
-      <Pressable onPress={signOut} style={styles.replay}>
-        <Text style={styles.resetText}>Se déconnecter</Text>
+      <Pressable onPress={() => router.push('/account')} style={({ pressed }) => [styles.accountRow, pressed && { opacity: 0.7 }]}>
+        <Text style={styles.accountText}>Mon compte · Service client · Mentions légales</Text>
+        <Text style={styles.accountChevron}>›</Text>
       </Pressable>
     </ScrollView>
   );
@@ -79,6 +72,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Brand.background },
   content: { padding: Space.lg, paddingBottom: 120, gap: Space.sm },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
+  accountRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: Brand.surface, borderRadius: Radius.md, padding: Space.md, marginTop: Space.xl },
+  accountText: { flex: 1, fontSize: 14, fontFamily: Font.semibold, color: Brand.navy },
+  accountChevron: { fontSize: 22, fontFamily: Font.regular, color: Brand.textSecondary },
   hello: { fontSize: 32, letterSpacing: -0.5, fontFamily: Font.bold, color: Brand.navy, marginTop: Space.md },
   helloSub: { fontSize: 22, fontFamily: Font.semibold, color: Brand.textSecondary, marginBottom: Space.sm },
   subtitle: { fontSize: 16, fontFamily: Font.regular, color: Brand.textSecondary, marginBottom: Space.md },

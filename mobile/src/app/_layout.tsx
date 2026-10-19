@@ -4,7 +4,6 @@ import {
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import Storage from 'expo-sqlite/kv-store';
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -12,6 +11,7 @@ import { IntroAnimation } from '@/components/intro-animation';
 import { WelcomeBack } from '@/components/welcome-back';
 import { Brand } from '@/constants/brand';
 import { AppStateProvider } from '@/lib/app-state';
+import { OpeningContext } from '@/lib/opening';
 import { PortfolioProvider } from '@/lib/portfolio';
 import { ProgressProvider } from '@/lib/progress';
 
@@ -26,35 +26,31 @@ const theme = {
  * Root navigator: the tab bar, plus the coin detail screen that opens on top of it.
  * PortfolioProvider shares the user's portfolio with every screen.
  */
-const LAUNCHED_KEY = 'has-launched';
-const AWAY_MS = 2 * 60 * 1000; // back after 2 min in the background = "welcome back"
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black,
   });
-  // Very first launch: the lamppost animation. Every launch after that: the "Coucou toi" one.
-  const [opening, setOpening] = useState<'first' | 'back' | null>(() =>
-    Storage.getItemSync(LAUNCHED_KEY) === 'true' ? 'back' : 'first',
-  );
+  // Each time the app opens: the fox bumps into the lamppost.
+  // Coming back after leaving it in the background: the "Coucou toi" animation.
+  const [opening, setOpening] = useState<'launch' | 'back' | null>('launch');
   const leftAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
   }, [fontsLoaded]);
 
-  // Also say hi when the user comes back to the app after a while
+  // Say hi each time the user comes back to the app
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'background') leftAt.current = Date.now();
-      if (state === 'active' && leftAt.current && Date.now() - leftAt.current > AWAY_MS) setOpening('back');
+      if (state === 'active' && leftAt.current) setOpening('back'); // back from the background = "Coucou toi"
       if (state === 'active') leftAt.current = null;
     });
     return () => sub.remove();
   }, []);
 
   function openingDone() {
-    Storage.setItemSync(LAUNCHED_KEY, 'true');
     setOpening(null);
   }
 
@@ -66,16 +62,21 @@ export default function RootLayout() {
       <PortfolioProvider>
       <ProgressProvider>
         <StatusBar style="dark" />
+        <OpeningContext.Provider value={opening !== null}>
         <Stack screenOptions={{ headerTintColor: Brand.primary, headerShadowVisible: false }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="sign-in" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
           <Stack.Screen name="coin/[id]" options={{ title: '', headerBackTitle: 'Retour' }} />
+          <Stack.Screen name="account" options={{ title: '', headerBackTitle: 'Retour' }} />
+          <Stack.Screen name="legal" options={{ title: '', headerBackTitle: 'Retour' }} />
           <Stack.Screen name="finances" options={{ title: '', headerBackTitle: 'Accueil' }} />
+          <Stack.Screen name="game/[id]" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="lesson/[id]" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack>
-        {opening === 'first' && <IntroAnimation onDone={openingDone} />}
+        </OpeningContext.Provider>
+        {opening === 'launch' && <IntroAnimation onDone={openingDone} />}
         {opening === 'back' && <WelcomeBack onDone={openingDone} />}
       </ProgressProvider>
       </PortfolioProvider>

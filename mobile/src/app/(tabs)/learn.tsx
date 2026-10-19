@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Brand, Radius, Space, Font } from '@/constants/brand';
+import { gameDayId, GAMES } from '@/data/games';
 import { cashReward, UNITS } from '@/data/lessons';
 import { formatUsd } from '@/lib/format';
 import { usePortfolio } from '@/lib/portfolio';
@@ -34,6 +35,32 @@ export default function LearnScreen() {
         </View>
       </View>
 
+      <View style={styles.gamesHeader}>
+        <Text style={styles.sectionTitle}>Les jeux du renard</Text>
+        <Text style={styles.gamesHint}>Une prime par jeu et par jour</Text>
+      </View>
+      {GAMES.map((game) => {
+        const paid = gameDayId(game.id) in progress.completed;
+        return (
+          <Pressable
+            key={game.id}
+            onPress={() => router.push({ pathname: '/game/[id]', params: { id: game.id } })}
+            style={({ pressed }) => [styles.game, pressed && { opacity: 0.8 }]}>
+            <View style={[styles.gameIcon, { backgroundColor: game.color }]}>
+              <Text style={styles.gameGlyph}>{game.glyph}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.gameTitle}>{game.title}</Text>
+              <Text style={styles.gamePitch}>{game.pitch}</Text>
+            </View>
+            <Text style={[styles.gameReward, paid && styles.gamePaid]}>
+              {paid ? '✓ Touchée' : `+${formatUsd(game.reward)}`}
+            </Text>
+          </Pressable>
+        );
+      })}
+
+      <Text style={[styles.sectionTitle, { marginTop: Space.md }]}>Les leçons</Text>
       {UNITS.map((unit, unitIndex) => {
         const doneCount = unit.lessons.filter((l) => progress.completed[l.id]).length;
         return (
@@ -120,6 +147,22 @@ const styles = StyleSheet.create({
   unitCount: { fontSize: 13, fontFamily: Font.semibold, color: Brand.textSecondary, fontVariant: ['tabular-nums'] },
   unitTrack: { height: 6, borderRadius: 3, backgroundColor: Brand.border, overflow: 'hidden', marginBottom: Space.xs },
   unitFill: { height: '100%', backgroundColor: Brand.success, borderRadius: 3 },
+  sectionTitle: { fontSize: 20, fontFamily: Font.bold, color: Brand.navy, letterSpacing: -0.3 },
+  gamesHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: Space.sm },
+  gamesHint: { fontSize: 12, fontFamily: Font.medium, color: Brand.textSecondary },
+  game: {
+    flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.md, borderRadius: Radius.md,
+    backgroundColor: Brand.surface, borderWidth: 1.5, borderBottomWidth: 3, borderColor: Brand.border,
+  },
+  gameIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  gameGlyph: { color: '#FFFFFF', fontSize: 18, fontFamily: Font.extrabold },
+  gameTitle: { fontSize: 16, fontFamily: Font.bold, color: Brand.navy },
+  gamePitch: { fontSize: 13, fontFamily: Font.regular, color: Brand.textSecondary, marginTop: 2 },
+  gameReward: {
+    fontSize: 13, fontFamily: Font.bold, color: Brand.xp, backgroundColor: '#FCEBD2',
+    borderRadius: Radius.full, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden',
+  },
+  gamePaid: { color: Brand.success, backgroundColor: '#DDF3E7' },
   badge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 16, fontFamily: Font.bold },
   examKicker: { fontSize: 11, fontFamily: Font.bold, color: Brand.xp, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 2 },

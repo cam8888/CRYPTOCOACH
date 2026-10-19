@@ -8,7 +8,7 @@ import { vibrate } from '@/lib/haptics';
 const FOX_SIZE = 130;
 
 /**
- * Opening animation, every time the app starts: on an indigo background,
+ * Opening animation, every time the app is launched: on an indigo background,
  * the fox walks in on its little legs, eyes on its phone… and bumps into a lamppost. Then the name appears.
  */
 export function IntroAnimation({ onDone }: { onDone: () => void }) {

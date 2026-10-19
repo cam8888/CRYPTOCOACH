@@ -4,6 +4,8 @@
  * 2. has this account seen the 3 intro pages? (shown right after signing up)
  */
 import type { Session } from '@supabase/supabase-js';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import Storage from 'expo-sqlite/kv-store';
 import * as WebBrowser from 'expo-web-browser';
@@ -15,6 +17,8 @@ WebBrowser.maybeCompleteAuthSession();
 
 // The intro pages are shown once per account, right after the first sign-in
 const onboardingKey = (userId: string) => `onboarding-done-${userId}`;
+// Then the fox's guided tour of the tabs, also once per account
+const tutorialKey = (userId: string) => `tutorial-done-${userId}`;
 
 type AppStateValue = {
   ready: boolean; // false while the saved Google session is being restored
@@ -24,8 +28,13 @@ type AppStateValue = {
   firstName: string | null;
   completeOnboarding: () => void;
   replayOnboarding: () => void;
+  tutorialDone: boolean;
+  completeTutorial: () => void;
+  replayTutorial: () => void;
   replayFirstLaunch: () => Promise<void>;
   signInWithGoogle: () => Promise<boolean>;
+  signInWithApple: () => Promise<boolean>;
+  deleteAccount: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -37,6 +46,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [seenVersion, setSeenVersion] = useState(0); // bumps when the intro flag changes
   const userId = session?.user.id ?? null;
   const onboardingDone = seenVersion >= 0 && userId !== null && Storage.getItemSync(onboardingKey(userId)) === 'true';
+  const tutorialDone = seenVersion >= 0 && userId !== null && Storage.getItemSync(tutorialKey(userId)) === 'true';
 
   // Restore the saved session, then follow sign-in / sign-out events
   useEffect(() => {
@@ -54,7 +64,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }
 
   function replayOnboarding() {
-    if (userId) Storage.removeItemSync(onboardingKey(userId));
+    if (userId) {
+      Storage.removeItemSync(onboardingKey(userId));
+      Storage.removeItemSync(tutorialKey(userId)); // the tour follows the intro pages
+    }
+    setSeenVersion((v) => v + 1);
+  }
+
+  function completeTutorial() {
+    if (userId) Storage.setItemSync(tutorialKey(userId), 'true');
+    setSeenVersion((v) => v + 1);
+  }
+
+  function replayTutorial() {
+    if (userId) Storage.removeItemSync(tutorialKey(userId));
     setSeenVersion((v) => v + 1);
   }
 
@@ -88,9 +111,54 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   /** Back to square one, as if the app had never been opened: signs out and forgets the intros. */
   async function replayFirstLaunch() {
-    Storage.removeItemSync('has-launched'); // the lamppost animation plays again at next launch
-    if (userId) Storage.removeItemSync(onboardingKey(userId)); // the 3 intro pages show again after sign-in
+    if (userId) {
+      Storage.removeItemSync(onboardingKey(userId)); // the 3 intro pages show again after sign-in
+      Storage.removeItemSync(tutorialKey(userId));   // and the guided tour after them
+    }
     setSeenVersion((v) => v + 1);
+    await supabase.auth.signOut();
+  }
+
+  /**
+   * Apple sign-in (iPhone only): Apple gives us a signed token, Supabase checks it.
+   * The nonce is a one-time random value that proves the token was made for this request.
+   */
+  async function signInWithApple(): Promise<boolean> {
+    const rawNonce = Crypto.randomUUID();
+    const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+    try {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+        nonce: hashedNonce,
+      });
+      if (!credential.identityToken) throw new Error("Apple n'a pas renvoyé d'identifiant.");
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: 'apple',
+        token: credential.identityToken,
+        nonce: rawNonce,
+      });
+      if (error) throw new Error(error.message);
+      // Apple only gives the name the very first time: we save it on the account
+      const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
+      if (name) await supabase.auth.updateUser({ data: { full_name: name } });
+      return true;
+    } catch (error) {
+      if ((error as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false; // closed the Apple sheet
+      throw error;
+    }
+  }
+
+  /** Deletes the account and all its data (required by the App Store), then signs out. */
+  async function deleteAccount() {
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) throw new Error(error.message);
+    if (userId) {
+      Storage.removeItemSync(onboardingKey(userId));
+      Storage.removeItemSync(tutorialKey(userId));
+    }
     await supabase.auth.signOut();
   }
 
@@ -112,8 +180,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         firstName,
         completeOnboarding,
         replayOnboarding,
+        tutorialDone,
+        completeTutorial,
+        replayTutorial,
         replayFirstLaunch,
         signInWithGoogle,
+        signInWithApple,
+        deleteAccount,
         signOut,
       }}>
       {children}
