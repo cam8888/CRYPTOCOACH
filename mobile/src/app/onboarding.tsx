@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Animated, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View,
 } from 'react-native';
@@ -19,7 +19,7 @@ import { vibrate } from '@/lib/haptics';
 export default function OnboardingScreen() {
   const { width } = useWindowDimensions();
   const { completeOnboarding } = useAppState();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(0);
   const isLast = page === ONBOARDING_PAGES.length - 1;
 
