@@ -50,12 +50,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   // Restore the saved session, then follow sign-in / sign-out events
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setReady(true);
-    });
+    // If Supabase doesn't answer (no network, project paused), don't stay on a blank screen:
+    // after 6 seconds we show the app anyway (the sign-in screen if needed).
+    const fallback = setTimeout(() => setReady(true), 6000);
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch((error) => console.warn('[CryptoCoach] Session not restored:', error))
+      .finally(() => {
+        clearTimeout(fallback);
+        setReady(true);
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, newSession) => setSession(newSession));
-    return () => data.subscription.unsubscribe();
+    return () => {
+      clearTimeout(fallback);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   function completeOnboarding() {
