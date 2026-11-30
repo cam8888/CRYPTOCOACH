@@ -13,7 +13,7 @@ import { usePortfolio } from '@/lib/portfolio';
  * replays of the intro, sign out and account deletion.
  */
 export default function AccountScreen() {
-  const { session, firstName, signOut, deleteAccount, replayOnboarding, replayTutorial, replayFirstLaunch } = useAppState();
+  const { session, firstName, signOut, deleteAccount, replayOnboarding, replayTutorial } = useAppState();
   const portfolio = usePortfolio();
   const [deleting, setDeleting] = useState(false);
 
@@ -100,7 +100,6 @@ export default function AccountScreen() {
       <Section title="L'application">
         <Row label="Revoir l'introduction" onPress={() => back(replayOnboarding)} />
         <Row label="Revoir le tuto du renard" onPress={() => back(replayTutorial)} />
-        <Row label="Revivre le premier lancement" onPress={() => back(() => { replayFirstLaunch(); })} />
         <Row label="Recommencer mon portefeuille à zéro" onPress={confirmReset} last />
       </Section>
 
