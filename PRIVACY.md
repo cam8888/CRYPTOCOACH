@@ -1,6 +1,6 @@
 # Politique de confidentialité — CryptoCoach
 
-*Dernière mise à jour : 8 octobre 2026*
+*Dernière mise à jour : 30 novembre 2026*
 
 CryptoCoach est une application pour apprendre la crypto avec de l'argent **fictif**. Aucun vrai argent, aucun vrai achat de crypto, aucune donnée bancaire.
 
@@ -29,7 +29,11 @@ Quand tu poses une question au Coach, ton message et un résumé de ton portefeu
 
 ## Où sont stockées tes données ?
 
-Tes données de compte et de progression sont stockées chez **Supabase**, notre hébergeur de base de données. Les prix des cryptos viennent de l'API publique **CoinGecko** : aucune donnée personnelle ne lui est envoyée.
+Tes données de compte et de progression sont stockées chez **Supabase**, notre hébergeur de base de données, sur des serveurs situés en **Irlande** (Union européenne).
+
+Les questions posées au Coach sont traitées par **Google (Gemini)**, qui peut les traiter hors de l'Union européenne, notamment aux États-Unis. Ce transfert est encadré par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne et Data Privacy Framework UE–États-Unis).
+
+Les prix des cryptos viennent de l'API publique **CoinGecko** : aucune donnée personnelle ne lui est envoyée.
 
 ## Publicité et suivi
 
@@ -47,9 +51,9 @@ Tu peux à tout moment :
 - demander l'accès à tes données, leur correction ou leur suppression en écrivant à support.cryptocoach@gmail.com ;
 - déposer une réclamation auprès de la CNIL (www.cnil.fr).
 
-## Mineurs
+## Âge minimum
 
-CryptoCoach est un outil éducatif avec de l'argent fictif. Il ne propose aucun achat réel.
+CryptoCoach est réservée aux personnes de **15 ans et plus**, l'âge à partir duquel on peut consentir seul au traitement de ses données en France. C'est un outil éducatif avec de l'argent fictif : il ne propose aucun achat réel.
 
 ## Changements
 

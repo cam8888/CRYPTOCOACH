@@ -70,7 +70,7 @@ export default function SignInScreen() {
           <Text style={styles.link} onPress={() => router.push({ pathname: '/legal', params: { doc: 'cgu' } })}>conditions d'utilisation</Text>
           {' '}et la{' '}
           <Text style={styles.link} onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })}>politique de confidentialité</Text>.
-          {'\n'}Argent 100 % fictif, aucun vrai achat.
+          {'\n'}Réservé aux 15 ans et plus. Argent 100 % fictif, aucun vrai achat.
         </Text>
       </View>
     </SafeAreaView>

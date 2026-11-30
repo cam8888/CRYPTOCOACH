@@ -53,6 +53,7 @@ https://github.com/cam8888/CRYPTOCOACH
 Email du service client : support.cryptocoach@gmail.com
 
 ## Âge
+L'app est réservée aux 15 ans et plus (CGU). Apple ne propose pas « 15+ » : choisir la classification la plus proche au-dessus, et indiquer l'âge minimum dans la description si besoin.
 Répondre « Non » à tout le questionnaire (pas de jeux d'argent réels, pas de contenu sensible).
 Note : Apple demande si l'app contient des « simulations de jeux d'argent » → Non (c'est un simulateur de marché, pas de casino).
 
