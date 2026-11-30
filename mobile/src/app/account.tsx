@@ -6,6 +6,7 @@ import { FoxAvatar } from '@/components/fox';
 import { Brand, Font, Radius, Space } from '@/constants/brand';
 import { LEGAL_INFO, LegalDocId } from '@/data/legal';
 import { useAppState } from '@/lib/app-state';
+import { isSoundOn, playSound, setSoundOn } from '@/lib/sounds';
 import { usePortfolio } from '@/lib/portfolio';
 
 /**
@@ -16,6 +17,13 @@ export default function AccountScreen() {
   const { session, firstName, signOut, deleteAccount, replayOnboarding, replayTutorial } = useAppState();
   const portfolio = usePortfolio();
   const [deleting, setDeleting] = useState(false);
+  const [soundOn, setSoundOnState] = useState(isSoundOn());
+
+  function toggleSound() {
+    setSoundOn(!soundOn);
+    setSoundOnState(!soundOn);
+    if (!soundOn) playSound('welcome'); // a little preview when turning it back on
+  }
 
   const provider = session?.user.app_metadata.provider === 'apple' ? 'Apple' : 'Google';
   const email = session?.user.email ?? '';
@@ -100,6 +108,7 @@ export default function AccountScreen() {
       <Section title="L'application">
         <Row label="Revoir l'introduction" onPress={() => back(replayOnboarding)} />
         <Row label="Revoir le tuto du renard" onPress={() => back(replayTutorial)} />
+        <Row label="Son à l'ouverture" detail={soundOn ? 'Activé' : 'Désactivé'} onPress={toggleSound} />
         <Row label="Recommencer mon portefeuille à zéro" onPress={confirmReset} last />
       </Section>
 

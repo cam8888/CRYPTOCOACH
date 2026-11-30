@@ -4,6 +4,7 @@ import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { Fox, FOX_RATIO } from '@/components/fox';
 import { Brand, Font } from '@/constants/brand';
 import { vibrate } from '@/lib/haptics';
+import { playSound } from '@/lib/sounds';
 
 const FOX_SIZE = 130;
 
@@ -28,6 +29,7 @@ export function IntroAnimation({ onDone }: { onDone: () => void }) {
   const stopX = postX - FOX_SIZE + 12;
 
   useEffect(() => {
+    playSound('intro'); // the jingle follows the fox: steps, bump at 1.3 s, then the chime
     const stepping = Animated.loop(
       Animated.sequence([
         Animated.timing(step, { toValue: 1, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }),

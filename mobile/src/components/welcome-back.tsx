@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import { Fox } from '@/components/fox';
 import { Brand, Font } from '@/constants/brand';
 import { vibrate } from '@/lib/haptics';
+import { playSound } from '@/lib/sounds';
 
 const COIN = 120;
 
@@ -30,6 +31,7 @@ export function WelcomeBack({ onDone }: { onDone: () => void }) {
   }
 
   useEffect(() => {
+    playSound('welcome');
     Animated.sequence([
       Animated.parallel([
         Animated.spring(coinIn, { toValue: 1, friction: 5, useNativeDriver: true }),
