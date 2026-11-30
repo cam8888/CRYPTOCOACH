@@ -46,7 +46,7 @@ export default function FinancesScreen() {
         <Text style={styles.heroValue}>{ready ? formatUsd(s.total) : '…'}</Text>
         {ready && (
           <Text style={[styles.heroPnl, { color: up ? '#7CF0B4' : '#FFB4AE' }]}>
-            {up ? '▲' : '▼'} {formatUsd(Math.abs(s.pnl))} ({formatPercent(s.pnlPct)}) grâce à tes trades
+            {up ? '▲' : '▼'} {formatUsd(Math.abs(s.pnl))} ({formatPercent(s.pnlPct)}) {up ? 'grâce à' : 'à cause de'} tes trades
           </Text>
         )}
       </View>

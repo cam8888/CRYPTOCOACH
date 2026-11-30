@@ -14,6 +14,12 @@
   React Native · Expo · TypeScript · Supabase (PostgreSQL) · Google Gemini · CoinGecko API
 </p>
 
+<p align="center">
+  <img src="store/screenshots/1-trader.png" alt="Trading screen" width="260" />
+  <img src="store/screenshots/2-apprendre.png" alt="Learning screen with the fox's games" width="260" />
+  <img src="store/screenshots/3-finances.png" alt="Finances screen" width="260" />
+</p>
+
 ---
 
 ## Why this app
